@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.qa-chrome-profile/
+qa-*.png
+*.tsbuildinfo
+*.log
+
+# Local continuity and deployment working notes; never publish.
+КОНТЕКСТ_ДЛЯ_НОВОГО_ЧАТА.md
+ДЕПЛОЙ/
