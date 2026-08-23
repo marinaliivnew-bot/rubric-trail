@@ -24,4 +24,9 @@ describe("training and demonstration separation", () => {
     expect(assessment.claims[0].evidenceQuote).not.toBe("");
     expect(assessment.claims[0].applicability).not.toBe("");
   });
+
+  it("после фиксации решения может объяснить применённые правила во всех шести кейсах", () => {
+    expect(trainingCases).toHaveLength(6);
+    expect(trainingCases.every((item) => item.debrief.rules.length >= 1 && item.debrief.rules.length <= 3)).toBe(true);
+  });
 });

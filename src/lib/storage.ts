@@ -1,4 +1,5 @@
 import type { Assessment } from "../types";
+import { migrateAssessment } from "./migration";
 
 export const STORAGE_KEY = "rubrictrail.assessments.v1";
 const LEGACY_STORAGE_KEY = "evalflow.assessments.v1";
@@ -9,7 +10,7 @@ export function loadAssessments(): Assessment[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is Assessment => Boolean(item && typeof item === "object" && "id" in item && "schemaVersion" in item));
+    return parsed.map(migrateAssessment).filter((item): item is Assessment => item !== null);
   } catch {
     return [];
   }

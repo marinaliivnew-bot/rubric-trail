@@ -39,6 +39,22 @@ describe("local storage and export", () => {
     expect(loadAssessments()[0].title).toBe("Сохранённая оценка");
   });
 
+  it("мигрирует оценку прежней схемы с безопасными значениями по умолчанию", () => {
+    const legacy = createAssessment("work", "single") as unknown as Record<string, unknown>;
+    legacy.schemaVersion = 1;
+    delete legacy.workflow;
+    memory.set("evalflow.assessments.v1", JSON.stringify([legacy]));
+
+    const migrated = loadAssessments()[0];
+    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.workflow).toMatchObject({
+      detailLevel: "full",
+      goalNotApplicable: false,
+      factCheckNotApplicable: false,
+      defectsReviewedResponseIds: []
+    });
+  });
+
   it("экспортирует решение, фактчек, авторство и формальные метрики", () => {
     const assessment = createAssessment("work", "fact-check");
     assessment.title = "Доказательная оценка";

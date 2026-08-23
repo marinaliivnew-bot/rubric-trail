@@ -1,5 +1,8 @@
 export type AssessmentMode = "manual-interview" | "work" | "training";
 export type TaskType = "single" | "pair" | "ranking" | "sensitivity" | "ethics" | "fact-check" | "strict-format";
+export type DetailLevel = "quick" | "full";
+export type WorkflowStepId = "context" | "task" | "risk" | "defects" | "facts" | "ranking" | "final";
+export type ReadinessStatus = "ready" | "pending" | "na";
 export type Confidence = "high" | "medium" | "low";
 export type Actor = "human" | "formal-check" | "ai-assist";
 export type FindingStatus = "none" | "suspected" | "confirmed";
@@ -29,7 +32,7 @@ export interface ModelResponse {
   id: string;
   label: string;
   text: string;
-  constraintChecks: Record<string, "pass" | "fail" | "unclear">;
+  constraintChecks: Record<string, "pass" | "fail" | "unclear" | "na">;
   findings: Finding[];
   usefulness: {
     readability: "problem" | "acceptable" | "good" | "na";
@@ -37,6 +40,13 @@ export interface ModelResponse {
     relevance: "problem" | "acceptable" | "good" | "na";
   };
   repairCost: "low" | "medium" | "high";
+}
+
+export interface AssessmentWorkflow {
+  detailLevel: DetailLevel;
+  goalNotApplicable: boolean;
+  factCheckNotApplicable: boolean;
+  defectsReviewedResponseIds: string[];
 }
 
 export type ClaimStatus = "confirmed" | "refuted" | "partly" | "misleading" | "disputed" | "outdated" | "unchecked" | "opinion";
@@ -84,7 +94,7 @@ export interface DecisionTrace {
 }
 
 export interface Assessment {
-  schemaVersion: 1;
+  schemaVersion: 2;
   id: string;
   title: string;
   createdAt: string;
@@ -92,6 +102,7 @@ export interface Assessment {
   rubricVersion: string;
   mode: AssessmentMode;
   taskType: TaskType;
+  workflow: AssessmentWorkflow;
   trainingCaseId?: string;
   prompt: string;
   localInstruction: string;
@@ -137,6 +148,7 @@ export interface TrainingCase {
   debrief: {
     decision: string;
     criterion: string;
+    rules: string[];
     alternative: string;
     cost: string;
     noviceMistake: string;

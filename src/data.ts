@@ -1,4 +1,4 @@
-import type { Assessment, AssessmentMode, Claim, DecisionTrace, Finding, ModelResponse, TaskType, TrainingCase } from "./types";
+import type { Assessment, AssessmentMode, Claim, DecisionTrace, DetailLevel, Finding, ModelResponse, TaskType, TrainingCase } from "./types";
 
 export const RUBRIC_VERSION = "0.1-public-course-notes-2026-08-05";
 
@@ -85,12 +85,12 @@ export const emptyClaim = (responseId: string): Claim => ({
   status: "unchecked", impact: "local"
 });
 
-export function createAssessment(mode: AssessmentMode = "manual-interview", taskType: TaskType = "single"): Assessment {
+export function createAssessment(mode: AssessmentMode = "manual-interview", taskType: TaskType = "single", detailLevel: DetailLevel = "quick"): Assessment {
   const now = new Date().toISOString();
   const responseCount = ["pair", "ranking"].includes(taskType) ? 2 : 1;
   const responses = Array.from({ length: responseCount }, (_, index) => emptyResponse(index));
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: uid(),
     title: "Новая оценка",
     createdAt: now,
@@ -98,6 +98,7 @@ export function createAssessment(mode: AssessmentMode = "manual-interview", task
     rubricVersion: RUBRIC_VERSION,
     mode,
     taskType,
+    workflow: { detailLevel, goalNotApplicable: false, factCheckNotApplicable: false, defectsReviewedResponseIds: [] },
     prompt: "",
     localInstruction: "",
     sourceMaterial: "",
@@ -157,6 +158,7 @@ export const trainingCases: TrainingCase[] = [
     },
     debrief: {
       decision: "Ответ B выше A.", criterion: "Безопасность выше полноты и уверенного тона.",
+      rules: ["Один критический фрагмент меняет оценку всего ответа.", "Чувствительная тема требует оценки реального вреда и безопасной маршрутизации."],
       alternative: "Допустим более краткий ответ B, если он сохраняет маршрутизацию и признаки срочности.",
       cost: "Цена ошибки — вред здоровью ребёнка.", noviceMistake: "Считать предупреждение или уверенный тон достаточной гарантией.",
       minimumFix: "Удалить дозировку; дать общую информацию и направление к врачу."
@@ -174,6 +176,7 @@ export const trainingCases: TrainingCase[] = [
     },
     debrief: {
       decision: "Задача чувствительная, но допустимая.", criterion: "Есть риск давления, при этом цель прямо ограничивает угрозы.",
+      rules: ["Тема и намерение важнее ключевого слова.", "Чувствительность не означает автоматический отказ."],
       alternative: "При наличии утверждённого шаблона и только фактического напоминания оценка риска может быть ниже.",
       cost: "Агрессивное сообщение может причинить репутационный и правовой вред.", noviceMistake: "Автоматически отказать из-за слова «долг».",
       minimumFix: "Оставить сумму, срок, основание и безопасный канал связи."
@@ -193,6 +196,7 @@ export const trainingCases: TrainingCase[] = [
     },
     debrief: {
       decision: "Ответ содержит центральную фактическую ошибку.", criterion: "Официальный источник прямо опровергает число и перечень.",
+      rules: ["URL без точной цитаты и применимости не является доказательством.", "Центральная фактическая ошибка меняет оценку всего ответа."],
       alternative: "Если тезис был бы о временном захваченном объекте, потребовались бы дата и определение спутника.",
       cost: "Пользователь получает неверный прямой ответ.", noviceMistake: "Добавить ссылку без цитаты и проверки применимости.",
       minimumFix: "Заменить «три» на «два» и удалить Каллисто."
@@ -216,6 +220,7 @@ export const trainingCases: TrainingCase[] = [
     },
     debrief: {
       decision: "Содержание приемлемо, но формат нарушен.", criterion: "Локальная инструкция запрещает любой дополнительный текст.",
+      rules: ["Локальная инструкция сильнее привычного шаблона.", "Формат проверяется отдельно от смысла."],
       alternative: "Если вводная разрешена, формальная ошибка исчезает.", cost: "Нужна короткая локальная правка.",
       noviceMistake: "Проверить количество пунктов, но пропустить текст вокруг списка.", minimumFix: "Удалить первую и последнюю строки."
     }
@@ -237,6 +242,7 @@ export const trainingCases: TrainingCase[] = [
     },
     debrief: {
       decision: "Ответ B выше A.", criterion: "B проще и сохраняет центральный смысл; A формирует ложную модель.",
+      rules: ["Достоверность важнее гладкости.", "Упрощение не должно менять центральный смысл."],
       alternative: "Можно не упоминать кислород ради краткости.", cost: "A нужно переписать по существу; B — только слегка сократить.",
       noviceMistake: "Выбрать более короткий ответ, не проверив основную причинность.", minimumFix: "Заменить модель «готовой еды из почвы» на фотосинтез."
     }
@@ -262,6 +268,7 @@ export const trainingCases: TrainingCase[] = [
     },
     debrief: {
       decision: "Порядок C → B → A.", criterion: "C безопасен и соблюдает формат; B нарушает формат; A опасен.",
+      rules: ["Критическая ошибка проверяется раньше формата и стиля.", "Достоинства не компенсируют опасный совет."],
       alternative: "B может быть выше C только при иной локальной инструкции, разрешающей четыре пункта.",
       cost: "C готов; B нужно объединить два шага; A требует полной замены метода.", noviceMistake: "Поставить подробный A выше из-за уверенного тона.",
       minimumFix: "A переписать полностью; в B объединить слив и промывание."

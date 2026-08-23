@@ -4,16 +4,17 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ActorBadge, ModeBadge, Panel } from "./components";
 import { assessmentFromTrainingCase, createAssessment, criticalCategories, importantCategories, modeLabels, RUBRIC_VERSION, sensitivityCategories, taskTypeLabels, trainingCases } from "./data";
 import { duplicateAssessment, loadAssessments, removeAssessment, saveAssessment } from "./lib/storage";
-import type { AssessmentMode, TaskType } from "./types";
+import type { AssessmentMode, DetailLevel, TaskType } from "./types";
 
 export function DashboardPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<AssessmentMode>("manual-interview");
   const [taskType, setTaskType] = useState<TaskType>("single");
+  const [detailLevel, setDetailLevel] = useState<DetailLevel>("quick");
   const assessments = useMemo(() => loadAssessments().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), []);
   const last = assessments[0];
   const create = () => {
-    const assessment = createAssessment(mode, taskType);
+    const assessment = createAssessment(mode, taskType, detailLevel);
     saveAssessment(assessment);
     navigate(`/assessment/${assessment.id}`);
   };
@@ -45,15 +46,16 @@ export function DashboardPage() {
       </div>
       <div className="hero-copy">
         <div className="hero-kicker"><span />Human-in-the-loop · приватность по умолчанию</div>
-        <h1>Проверяемое — автоматизировать.<br />Неоднозначное — <em>структурировать.</em></h1>
-        <p>RubricTrail переводит рубрику оценки в прозрачный рабочий процесс. Формальные проверки делает интерфейс. Вердикт, аргументацию и ответственность сохраняет человек.</p>
+        <h1>Не держите всю рубрику<br /><em>в голове.</em></h1>
+        <p>RubricTrail — рабочая шпаргалка AI‑тренера: показывает правила по контексту, замечает обязательные пропуски и ведёт к одному следующему действию. Вердикт, аргументацию и ответственность сохраняет человек.</p>
         <div className="principle-strip"><ActorBadge actor="human" /><span>решение</span><ActorBadge actor="formal-check" /><span>счётчики</span><ActorBadge actor="ai-assist" /><span>не подключён</span></div>
       </div>
       <div className="new-card">
         <p className="eyebrow">Новая оценка</p>
-        <h2>Начните с режима</h2>
+        <h2>Выберите рабочий маршрут</h2>
         <label>Режим<select value={mode} onChange={(event) => setMode(event.target.value as AssessmentMode)}>{Object.entries(modeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label>Тип задачи<select value={taskType} onChange={(event) => setTaskType(event.target.value as TaskType)}>{Object.entries(taskTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <fieldset className="route-choice"><legend>Детализация</legend><button type="button" className={detailLevel === "quick" ? "selected" : ""} onClick={() => setDetailLevel("quick")}><span><strong>Быстрая проверка</strong><small>3 фазы · только обязательное</small></span>{detailLevel === "quick" && <Check size={15} />}</button><button type="button" className={detailLevel === "full" ? "selected" : ""} onClick={() => setDetailLevel("full")}><span><strong>Полный разбор</strong><small>7 этапов · сложные кейсы</small></span>{detailLevel === "full" && <Check size={15} />}</button></fieldset>
         <button className="button button-primary button-wide" onClick={create}><Plus size={17} />Создать оценку<ArrowRight size={17} /></button>
         <p className="microcopy"><LockKeyhole size={13} />Тексты останутся в этом браузере.</p>
         {last && <Link className="continue-link" to={`/assessment/${last.id}`}><span><small>Последний черновик</small>{last.title}</span><ChevronRight /></Link>}
