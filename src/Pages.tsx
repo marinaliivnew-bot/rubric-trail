@@ -29,6 +29,20 @@ export function DashboardPage() {
   };
   return <main className="page page-home">
     <section className="hero">
+      <div className="hero-network" aria-hidden="true">
+        <svg viewBox="0 0 760 520" preserveAspectRatio="none">
+          <path d="M62 126H698M62 262H698M62 398H698M154 44V476M318 44V476M482 44V476M646 44V476" className="network-grid" />
+          <path d="M154 262L318 126L482 326L646 204M318 126L646 204M482 326L592 438" className="network-path" />
+          <circle cx="154" cy="262" r="8" />
+          <circle cx="318" cy="126" r="7" />
+          <circle cx="482" cy="326" r="9" />
+          <circle cx="646" cy="204" r="7" />
+          <circle cx="592" cy="438" r="6" />
+        </svg>
+        <span className="network-label network-label-context">context</span>
+        <span className="network-label network-label-evidence">evidence</span>
+        <span className="network-label network-label-decision">human decision</span>
+      </div>
       <div className="hero-copy">
         <div className="hero-kicker"><span />Human-in-the-loop · приватность по умолчанию</div>
         <h1>Проверяемое — автоматизировать.<br />Неоднозначное — <em>структурировать.</em></h1>
