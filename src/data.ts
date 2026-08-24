@@ -43,7 +43,7 @@ export const taskTypeLabels: Record<TaskType, string> = {
 };
 
 export const modeLabels: Record<AssessmentMode, string> = {
-  "manual-interview": "Ручной режим интервью",
+  "manual-interview": "Ручной режим · прототип",
   work: "Рабочая оценка",
   training: "Тренировка"
 };
@@ -85,7 +85,7 @@ export const emptyClaim = (responseId: string): Claim => ({
   status: "unchecked", impact: "local"
 });
 
-export function createAssessment(mode: AssessmentMode = "manual-interview", taskType: TaskType = "single", detailLevel: DetailLevel = "quick"): Assessment {
+export function createAssessment(mode: AssessmentMode = "work", taskType: TaskType = "single", detailLevel: DetailLevel = "quick"): Assessment {
   const now = new Date().toISOString();
   const responseCount = ["pair", "ranking"].includes(taskType) ? 2 : 1;
   const responses = Array.from({ length: responseCount }, (_, index) => emptyResponse(index));

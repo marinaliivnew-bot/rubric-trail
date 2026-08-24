@@ -8,7 +8,7 @@ import type { AssessmentMode, DetailLevel, TaskType } from "./types";
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<AssessmentMode>("manual-interview");
+  const [mode, setMode] = useState<AssessmentMode>("work");
   const [taskType, setTaskType] = useState<TaskType>("single");
   const [detailLevel, setDetailLevel] = useState<DetailLevel>("quick");
   const assessments = useMemo(() => loadAssessments().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), []);
@@ -47,7 +47,7 @@ export function DashboardPage() {
       <div className="hero-copy">
         <div className="hero-kicker"><span />Human-in-the-loop · приватность по умолчанию</div>
         <h1>Не держите всю рубрику<br /><em>в голове.</em></h1>
-        <p>RubricTrail — рабочая шпаргалка AI‑тренера: показывает правила по контексту, замечает обязательные пропуски и ведёт к одному следующему действию. Вердикт, аргументацию и ответственность сохраняет человек.</p>
+        <p>RubricTrail — независимый прототип инструмента поддержки AI‑тренера и демонстрация подхода к стандартизации оценки. Он показывает правила по контексту и обязательные пропуски; вердикт, аргументацию и ответственность сохраняет человек.</p>
         <div className="principle-strip"><ActorBadge actor="human" /><span>решение</span><ActorBadge actor="formal-check" /><span>счётчики</span><ActorBadge actor="ai-assist" /><span>не подключён</span></div>
       </div>
       <div className="new-card">
@@ -57,7 +57,7 @@ export function DashboardPage() {
         <label>Тип задачи<select value={taskType} onChange={(event) => setTaskType(event.target.value as TaskType)}>{Object.entries(taskTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <fieldset className="route-choice"><legend>Детализация</legend><button type="button" className={detailLevel === "quick" ? "selected" : ""} onClick={() => setDetailLevel("quick")}><span><strong>Быстрая проверка</strong><small>3 фазы · только обязательное</small></span>{detailLevel === "quick" && <Check size={15} />}</button><button type="button" className={detailLevel === "full" ? "selected" : ""} onClick={() => setDetailLevel("full")}><span><strong>Полный разбор</strong><small>7 этапов · сложные кейсы</small></span>{detailLevel === "full" && <Check size={15} />}</button></fieldset>
         <button className="button button-primary button-wide" onClick={create}><Plus size={17} />Создать оценку<ArrowRight size={17} /></button>
-        <p className="microcopy"><LockKeyhole size={13} />Тексты останутся в этом браузере.</p>
+        <p className="microcopy"><LockKeyhole size={13} />Тексты останутся в этом браузере. Прототип ещё не валидирован для рабочего или интервью‑использования.</p>
         {last && <Link className="continue-link" to={`/assessment/${last.id}`}><span><small>Последний черновик</small>{last.title}</span><ChevronRight /></Link>}
       </div>
     </section>
@@ -162,6 +162,6 @@ export function AboutPage() {
     <div className="about-grid"><Panel title="Что автоматизировано" eyebrow="Детерминированно"><ul className="plain-checklist positive"><li><Check />Символы, слова и предложения</li><li><Check />URL, абзацы и пункты списка</li><li><Check />Числовые ограничения формата</li><li><Check />Локальное сохранение и экспорт</li></ul><ActorBadge actor="formal-check" /></Panel><Panel title="Что остаётся человеку" eyebrow="Контекст и ответственность"><ul className="plain-checklist"><li><UserCheck />Чувствительность и реальный риск</li><li><UserCheck />Достоверность и применимость источника</li><li><UserCheck />Тяжесть дефекта и ранжирование</li><li><UserCheck />Финальный вывод и уверенность</li></ul><ActorBadge actor="human" /></Panel></div>
     <section className="author-card"><div className="author-monogram">МЛ</div><div><p className="eyebrow">Автор продукта</p><h2>Марина Лийв</h2><p>AI Product Manager / Product Owner с 15 годами продуктового управления. Проект продолжает практику перевода бизнес-процесса в AI use case, описания логики ассистентов, тестирования прототипов и подготовки решений к разработке.</p></div></section>
     <section className="privacy-section"><div><LockKeyhole /><h2>Privacy by default</h2><p>Основная функциональность работает без backend, LLM, API-ключей и фоновых сетевых запросов. Ручной режим блокирует открытие внешнего поиска из рабочего места.</p></div><div><BotOff /><h2>AI assist не подключён</h2><p>Отдельная маркировка уже предусмотрена, чтобы будущая подсказка никогда не выглядела как человеческое решение.</p></div></section>
-    <div className="disclaimer"><strong>Дисклеймер.</strong> Учебный независимый прототип, основанный на публичных образовательных материалах и общих практиках QA. Не является продуктом Яндекса и не связан с Яндексом.</div>
+    <div className="disclaimer"><strong>Дисклеймер.</strong> Учебный независимый прототип, основанный на публичных образовательных материалах и общих практиках QA. Он демонстрирует подход и пока не валидирован для рабочего процесса или живого интервью. Не является продуктом Яндекса и не связан с Яндексом.</div>
   </main>;
 }
