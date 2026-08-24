@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, BookOpenCheck, BotOff, Check, CheckCircle2, ChevronLeft, ChevronRight, Clipboard, ExternalLink, FileJson, FileText, Flag, GripVertical, Link2, ListChecks, ListPlus, LockKeyhole, Plus, Save, Search, ShieldAlert, Target, Trash2, UserCheck, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ActorBadge, Field, ModeBadge, SaveState, Timer, WhyDisclosure } from "./components";
 import { emptyClaim, emptyResponse, importantCategories, criticalCategories, sensitivityCategories, taskTypeLabels, trainingCases } from "./data";
@@ -194,15 +195,68 @@ function ReadinessBar({ readiness, currentGoal, onAction }: { readiness: Readine
 
 function PlaybookCard({ stepId, taskType, nextAction }: { stepId: WorkflowStepId; taskType: Assessment["taskType"]; nextAction: NextAction | null }) {
   const playbook = getPlaybook(stepId, taskType);
-  return <section className="playbook-card">
-    <header><span className="reference-badge"><BookOpenCheck size={13} />справочное правило</span><strong>Сейчас проверьте</strong><p>{playbook.goal}</p></header>
-    <div className="playbook-columns">
-      <div><h3><ListChecks size={13} />Правила</h3><ul>{playbook.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul></div>
-      <div><h3><Flag size={13} />Красные флаги</h3><ul>{playbook.redFlags.map((flag) => <li key={flag}>{flag}</li>)}</ul></div>
-    </div>
-    <p className="playbook-example"><strong>Пример</strong>{playbook.example}</p>
-    <footer><span><small>Условие завершения</small>{playbook.completion}</span><span><small>Следующее действие</small>{nextAction?.label ?? playbook.nextStep}</span></footer>
-  </section>;
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogId = `playbook-drawer-${stepId}`;
+  const titleId = `playbook-drawer-title-${stepId}`;
+
+  const closeDrawer = () => {
+    setOpen(false);
+    window.setTimeout(() => triggerRef.current?.focus(), 0);
+  };
+
+  useEffect(() => { setOpen(false); }, [stepId]);
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeDrawer();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  const drawer = open ? createPortal(
+    <div className="playbook-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDrawer(); }}>
+      <aside id={dialogId} className="playbook-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={(event) => {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          closeRef.current?.focus();
+        }
+      }}>
+        <header>
+          <div><span className="reference-badge"><BookOpenCheck size={15} />справочное правило</span><h2 id={titleId}>Полная шпаргалка</h2></div>
+          <button ref={closeRef} type="button" className="icon-button playbook-close" onClick={closeDrawer} aria-label="Закрыть шпаргалку"><X size={20} /></button>
+        </header>
+        <div className="playbook-drawer-scroll">
+          <section className="playbook-drawer-goal"><small>Сейчас проверьте</small><p>{playbook.goal}</p></section>
+          <div className="playbook-columns">
+            <div><h3><ListChecks size={16} />Правила</h3><ul>{playbook.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul></div>
+            <div><h3><Flag size={16} />Красные флаги</h3><ul>{playbook.redFlags.map((flag) => <li key={flag}>{flag}</li>)}</ul></div>
+          </div>
+          <p className="playbook-example"><strong>Пример</strong>{playbook.example}</p>
+        </div>
+        <footer><span><small>Условие завершения</small>{playbook.completion}</span><span><small>Следующее действие</small>{nextAction?.label ?? playbook.nextStep}</span></footer>
+      </aside>
+    </div>,
+    document.body
+  ) : null;
+
+  return <>
+    <section className="playbook-card">
+      <header><span className="reference-badge"><BookOpenCheck size={14} />справочное правило</span><strong>Сейчас проверьте</strong><p className="playbook-goal">{playbook.goal}</p></header>
+      <div className="playbook-primary-rule"><span><ListChecks size={15} />Главное правило</span><p>{playbook.rules[0]}</p></div>
+      <button ref={triggerRef} type="button" className="playbook-open" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-controls={dialogId}>Вся шпаргалка <ChevronRight size={17} /></button>
+    </section>
+    {drawer}
+  </>;
 }
 
 function ContextColumn({ assessment, mutate }: { assessment: Assessment; mutate: (recipe: (draft: Assessment) => void) => void }) {
